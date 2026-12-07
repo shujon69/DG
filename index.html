@@ -10,9 +10,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dream Goal">
-<link rel="manifest" id="manifestLink" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" id="appleIcon" href="icons/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -73,9 +74,9 @@
   @keyframes gateIn{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
   .gate-card.shake{animation:shake .42s}
   @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
-  .gate-logo{width:66px;height:66px;margin:0 auto 14px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+  .gate-logo{width:66px;height:66px;margin:0 auto 14px;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(135deg,var(--brand),var(--magenta));box-shadow:0 10px 30px rgba(99,102,241,.5)}
-  .gate-logo img{width:44px;height:44px}
+  .gate-logo img{width:100%;height:100%;display:block}
   .gate-card h1{margin:0;font-size:23px}
   .gate-sub{margin:3px 0 16px;font-size:12px;color:var(--muted)}
   .gate-lock{font-size:26px;margin-bottom:6px}
@@ -99,9 +100,9 @@
     padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));border-radius:0 0 24px 24px;border-top:0}
   .brand{display:flex;align-items:center;gap:10px;min-width:0}
   .brand>div{min-width:0}
-  .logo{width:40px;height:40px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;
+  .logo{width:40px;height:40px;border-radius:13px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(135deg,var(--brand),var(--magenta));box-shadow:0 4px 14px rgba(99,102,241,.4)}
-  .logo img{width:26px;height:26px}
+  .logo img{width:100%;height:100%;display:block}
   .brand h1{margin:0;font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand small{display:block;font-size:10.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .appbar-actions{display:flex;align-items:center;gap:6px;flex:none}
@@ -187,9 +188,9 @@
     border:1.5px solid rgba(8,145,178,.35);background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(255,255,255,.72) 45%,rgba(129,140,248,.16));
     box-shadow:0 10px 30px rgba(8,145,178,.16),inset 0 1px 0 var(--hi);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   .install-card::after{content:'';position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(34,211,238,.22);filter:blur(30px);right:-40px;top:-60px;pointer-events:none}
-  .install-card .ic{width:52px;height:52px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;
+  .install-card .ic{width:52px;height:52px;border-radius:16px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(135deg,var(--cyan),var(--brand));box-shadow:0 8px 20px rgba(8,145,178,.4)}
-  .install-card .ic img{width:34px;height:34px}
+  .install-card .ic img{width:100%;height:100%;display:block}
   .install-card .tx{flex:1;min-width:0;position:relative;z-index:1}
   .install-card b{display:block;font-size:14.5px}
   .install-card small{display:block;font-size:11.5px;color:var(--muted);line-height:1.5}
@@ -373,8 +374,8 @@
 
   #installModal{z-index:120}
   .ins-head{display:flex;gap:14px;align-items:center;padding-right:34px;margin-bottom:14px}
-  .ins-icon{width:60px;height:60px;border-radius:18px;flex:none;background:linear-gradient(135deg,var(--cyan),var(--brand));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(8,145,178,.45)}
-  .ins-icon img{width:40px;height:40px}
+  .ins-icon{width:60px;height:60px;border-radius:18px;overflow:hidden;flex:none;background:linear-gradient(135deg,var(--cyan),var(--brand));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(8,145,178,.45)}
+  .ins-icon img{width:100%;height:100%;display:block}
   .ins-head h2{margin:0 0 3px;font-size:18px}
   .ins-head p{margin:0;font-size:11.5px;color:var(--muted)}
   .ins-list{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
@@ -432,7 +433,6 @@
     .stat b{font-size:clamp(13px,4.1vw,16px);letter-spacing:-.5px}
     .install-card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:11px;padding:14px}
     .install-card .ic{width:46px;height:46px}
-    .install-card .ic img{width:30px;height:30px}
     .install-card b{font-size:13.5px}
     .install-card small{font-size:11px}
     .ins-card-btn{grid-column:1/-1;width:100%;padding:12px}
@@ -500,7 +500,6 @@
     .stat span{font-size:9px}
     .install-card{padding:12px;gap:9px}
     .install-card .ic{width:40px;height:40px;border-radius:13px}
-    .install-card .ic img{width:26px;height:26px}
     .cbar{min-width:30px}
     .appbar{padding-left:11px;padding-right:11px}
     .logo{width:36px;height:36px}
@@ -554,7 +553,7 @@
 
 <div id="gate" class="gate">
   <div class="gate-card liquid" id="gateCard">
-    <div class="gate-logo"><img src="icons/icon.svg" alt=""></div>
+    <div class="gate-logo"><img src="icons/icon-192.png" alt="Dream Goal" onerror="this.onerror=null;this.src='icons/icon.svg'"></div>
     <h1>Dream Goal</h1>
     <p class="gate-sub">Statement of Collection</p>
     <div class="gate-lock">🔐</div>
@@ -575,7 +574,7 @@
 <div id="appShell">
   <header class="appbar liquid no-print">
     <div class="brand">
-      <div class="logo"><img src="icons/icon.svg" alt=""></div>
+      <div class="logo"><img src="icons/icon-192.png" alt="" onerror="this.onerror=null;this.src='icons/icon.svg'"></div>
       <div><h1>Dream Goal</h1><small>Statement of Collection</small></div>
     </div>
     <div class="appbar-actions">
@@ -621,7 +620,7 @@
         </div>
 
         <section class="install-card" id="installCard">
-          <div class="ic"><img src="icons/icon.svg" alt=""></div>
+          <div class="ic"><img src="icons/icon-192.png" alt="" onerror="this.onerror=null;this.src='icons/icon.svg'"></div>
           <div class="tx"><b>📲 অ্যাপ হিসেবে ইনস্টল করুন</b><small>হোম স্ক্রিন থেকে এক ট্যাপে খুলুন · অফলাইনেও শেষ হিসাব দেখা যাবে</small></div>
           <button class="ins-card-btn" id="installCardBtn">ইনস্টল করুন</button>
         </section>
@@ -697,7 +696,7 @@
       <button class="sheet-close" id="installClose" aria-label="বন্ধ করুন">✕</button>
       <div class="sheet-scroll">
         <div class="ins-head">
-          <div class="ins-icon"><img src="icons/icon.svg" alt=""></div>
+          <div class="ins-icon"><img src="icons/icon-192.png" alt="" onerror="this.onerror=null;this.src='icons/icon.svg'"></div>
           <div><h2>অ্যাপ ইনস্টল করুন</h2><p>হোম স্ক্রিন থেকে এক ট্যাপে Dream Goal</p></div>
         </div>
         <div class="ins-ready" id="insReady" hidden>✓ ইনস্টল প্রস্তুত — এক ট্যাপেই হবে</div>
@@ -743,7 +742,9 @@ const CONFIG = {
   MAX_TRIES: 5,
   COOLDOWN_SECONDS: 20,
   INSTALL_PROMPT_DELAY: 1200,
-  INSTALL_SNOOZE_DAYS: 7
+  INSTALL_SNOOZE_DAYS: 7,
+  ICON: "icons/icon-192.png",
+  ICON_FALLBACK: "icons/icon.svg"
 };
 
 /* গেট সিগনেচার — আসল PIN কোথাও লেখা নেই; শুধু একমুখী রোলিং-হ্যাশ মিলিয়ে দেখা হয়।
@@ -775,65 +776,6 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isOpen=()=>$('#modal').classList.contains('open');
 const insOpen=()=>$('#installModal').classList.contains('open');
-
-/* ---------- PNG আইকন + ডাইনামিক manifest ---------- */
-function roundedRect(g,x,y,w,h,r){
-  g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
-  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
-}
-function drawIcon(size,maskable){
-  const c=document.createElement('canvas');c.width=c.height=size;
-  const g=c.getContext('2d');if(!g)return null;
-  const s=size/512;
-  const bg=g.createLinearGradient(0,0,size,size);
-  bg.addColorStop(0,'#4f46e5');bg.addColorStop(.55,'#7c3aed');bg.addColorStop(1,'#a855f7');
-  g.fillStyle=bg;
-  if(maskable){g.fillRect(0,0,size,size)}else{roundedRect(g,0,0,size,size,112*s);g.fill()}
-  g.save();g.scale(s,s);
-  if(maskable){g.translate(256,256);g.scale(.76,.76);g.translate(-248,-264)}
-  g.lineCap='round';g.lineJoin='round';
-  g.strokeStyle='rgba(255,255,255,.26)';g.lineWidth=22;g.beginPath();g.arc(248,264,150,0,Math.PI*2);g.stroke();
-  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=22;g.beginPath();g.arc(248,264,104,0,Math.PI*2);g.stroke();
-  const core=g.createLinearGradient(192,208,304,320);core.addColorStop(0,'#fbbf24');core.addColorStop(1,'#f97316');
-  g.fillStyle=core;g.beginPath();g.arc(248,264,56,0,Math.PI*2);g.fill();
-  g.strokeStyle='#22d3ee';g.lineWidth=26;g.beginPath();g.moveTo(248,264);g.lineTo(392,120);g.stroke();
-  g.beginPath();g.moveTo(318,104);g.lineTo(404,104);g.lineTo(404,190);g.stroke();
-  g.fillStyle='#fff8e7';g.beginPath();g.arc(248,264,18,0,Math.PI*2);g.fill();
-  g.restore();
-  return c.toDataURL('image/png');
-}
-let manifestBlobUrl=null;
-function upgradeManifest(){
-  try{
-    const p192=drawIcon(192,false),p512=drawIcon(512,false),m192=drawIcon(192,true),m512=drawIcon(512,true);
-    if(!p192||!p512)return;
-    const manifest={
-      id:'./',name:'Dream Goal — Statement of Collection',short_name:'Dream Goal',
-      description:'মাসিক সঞ্চয়ের লাইভ কালেকশন স্টেটমেন্ট — সদস্য প্রোফাইল, বকেয়া হিসাব ও অটো-সিঙ্ক।',
-      lang:'bn',dir:'ltr',start_url:'./index.html',scope:'./',display:'standalone',
-      display_override:['standalone','minimal-ui','browser'],orientation:'portrait-primary',
-      background_color:'#eef2ff',theme_color:'#4f46e5',categories:['finance','productivity','utilities'],
-      prefer_related_applications:false,
-      icons:[
-        {src:p192,sizes:'192x192',type:'image/png',purpose:'any'},
-        {src:p512,sizes:'512x512',type:'image/png',purpose:'any'},
-        {src:m192||p192,sizes:'192x192',type:'image/png',purpose:'maskable'},
-        {src:m512||p512,sizes:'512x512',type:'image/png',purpose:'maskable'},
-        {src:'icons/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}
-      ],
-      shortcuts:[
-        {name:'সদস্য তালিকা',short_name:'সদস্য',url:'./index.html?tab=members'},
-        {name:'স্টেটমেন্ট',short_name:'স্টেটমেন্ট',url:'./index.html?tab=table'}
-      ]
-    };
-    const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
-    if(manifestBlobUrl)URL.revokeObjectURL(manifestBlobUrl);
-    manifestBlobUrl=URL.createObjectURL(blob);
-    $('#manifestLink').href=manifestBlobUrl;
-    $('#appleIcon').href=p192;
-  }catch(_){}
-}
-upgradeManifest();
 
 const SEED_MONTHS=["Jun'25","Jul'25","Aug'25","Sep'25","Oct'25","Nov'25","Dec'25","Jan'26","Feb'26","Mar'26","Apr'26","May'26","Jun'26","Jul'26","Aug'26","Sep'26","Oct'26","Nov'26","Dec'26","Jan'27"];
 const SEED_MEMBERS=[[1,'Md. Rasel',15],[2,'Md. Moshiur Rahman',7],[3,'Md. Sanowar Hosen',18],[4,'Md. Jakir Ahmed',3],[5,'Md. Shariful Islam (Sarif)',9],[6,'Md. Mokhlesur Rahman (Mithu)',7],[7,'Md. Mydul Islam (Mintu)',6],[8,'Md. Samiul Islam',18],[9,'Md. Rokon-Ud-Dawla',18],[10,'Md. Forhad Hossain',18],[11,'Md. Sujan Miah',18]];
