@@ -41,7 +41,7 @@
   body.locked #appShell,body.locked #toast{display:none!important}
   b,strong{font-variant-numeric:tabular-nums}
   button{font-family:inherit}
-  .mcard,.tab,.icon-btn,.due-row,.name-link,.link-btn,.stmt-print,.gate-btn,.ins-btn,.ins-card-btn{touch-action:manipulation}
+  .mcard,.tab,.icon-btn,.due-row,.name-link,.link-btn,.stmt-print,.gate-btn,.ins-btn,.ins-card-btn,.mj,.seg button{touch-action:manipulation}
 
   .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
     radial-gradient(1200px 700px at 8% -10%,#e0e7ff 0%,transparent 60%),
@@ -238,6 +238,7 @@
   .mcard-foot .ok{color:var(--green)} .mcard-foot .bad{color:var(--red)} .mcard-foot .pct{color:var(--muted)}
   .empty{text-align:center;padding:34px 10px;color:var(--muted);grid-column:1/-1}
 
+  /* ---------- স্টেটমেন্ট ---------- */
   .stmt-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:24px;margin-bottom:12px}
   .stmt-title{display:flex;gap:12px;align-items:center;min-width:0}
   .stmt-ic{width:46px;height:46px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,var(--brand),var(--violet));box-shadow:0 6px 18px rgba(99,102,241,.4)}
@@ -252,7 +253,26 @@
   .stmt-legend .scroll-hint{margin-left:auto;font-size:11px;color:var(--muted)}
   .ld{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
   .ld.g{background:var(--green-2)}.ld.r{background:#ef4444}.ld.a{background:var(--amber-2)}.ld.n{background:var(--brand-2)}.ld.x{background:var(--line)}
-  .table-wrap{overflow:auto;max-height:70vh;max-height:70dvh;border-radius:22px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:var(--shadow),inset 0 1px 0 var(--hi)}
+
+  .stmt-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 9px;flex-wrap:wrap}
+  .seg{display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--glass);border:1px solid var(--brd);
+    box-shadow:inset 0 1px 0 var(--hi);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;padding:7px 12px;border-radius:11px;cursor:pointer;
+    transition:background .2s,color .2s,transform .2s var(--spring)}
+  .seg button:active{transform:scale(.94)}
+  .seg button.active{background:linear-gradient(135deg,var(--brand),var(--violet));color:#fff;box-shadow:0 4px 12px rgba(99,102,241,.32)}
+  .range-chip{font-size:11px;font-weight:700;color:var(--cyan);background:var(--cyan-soft);border:1px solid rgba(8,145,178,.32);
+    border-radius:999px;padding:5px 12px;white-space:nowrap}
+  .month-jump{position:relative;display:flex;gap:6px;overflow-x:auto;padding:2px 4px 8px;margin-bottom:6px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .mj{flex:none;border:1px solid var(--line);background:var(--glass-strong);color:var(--muted);font:inherit;font-size:11px;font-weight:700;
+    padding:6px 11px;border-radius:999px;cursor:pointer;scroll-snap-align:start;
+    transition:transform .2s var(--spring),background .2s,color .2s,border-color .2s}
+  .mj:active{transform:scale(.93)}
+  .mj.active{background:linear-gradient(135deg,var(--cyan),var(--brand));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(8,145,178,.35)}
+  .mj.now{border-color:var(--amber-2)}
+
+  .table-wrap{position:relative;overflow:auto;max-height:70vh;max-height:70dvh;border-radius:22px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:var(--shadow),inset 0 1px 0 var(--hi)}
   table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
   th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 8px;text-align:center;white-space:nowrap}
   thead th{background:linear-gradient(135deg,#312e81,var(--brand) 60%,var(--violet));color:#fff;position:sticky;top:0;z-index:6;box-shadow:0 10px 18px -14px rgba(2,6,23,.7)}
@@ -278,7 +298,8 @@
   .t-txt{min-width:0;flex:1}
   .name-link{background:none;border:0;padding:0;font:inherit;font-weight:600;font-size:12px;color:var(--ink);cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:block}
   .name-link:hover{color:var(--brand);text-decoration:underline}
-  .sub{font-size:9.5px;color:var(--muted)}
+  .sub{font-size:9.5px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis}
+  .sub-sl{display:none}
   td.paid{background:linear-gradient(160deg,#34d399,var(--green));color:#fff;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
   td.due{background:repeating-linear-gradient(135deg,rgba(255,255,255,.13) 0 6px,transparent 6px 12px),linear-gradient(160deg,var(--red-2),var(--red))}
   td.col-total.full{background:linear-gradient(160deg,#34d399,#15803d);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),12px 0 20px -14px rgba(2,6,23,.65)}
@@ -393,7 +414,6 @@
     main{padding:12px 12px calc(108px + env(safe-area-inset-bottom))}
     .dash{gap:12px}
     .today{font-size:11.5px;margin:0 2px}
-
     .hero{padding:16px;border-radius:24px}
     .hero-top{display:block}
     .hero-ring{display:none}
@@ -403,23 +423,19 @@
     .hero-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
     .hero-meta .chip{font-size:10px;padding:4px 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .hero-sub{font-size:11px;margin-top:10px;line-height:1.6}
-
     .stats-row{gap:0;overflow:hidden;background:var(--glass);border:1px solid var(--brd);border-radius:20px;
       box-shadow:var(--shadow),inset 0 1px 0 var(--hi);-webkit-backdrop-filter:blur(18px) saturate(175%);backdrop-filter:blur(18px) saturate(175%)}
-    .stat{background:transparent;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
-      padding:12px 6px;text-align:center;position:relative}
+    .stat{background:transparent;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:12px 6px;text-align:center;position:relative}
     .stat+.stat::before{content:'';position:absolute;left:0;top:16%;height:68%;width:1px;background:var(--line)}
     .stat .ic{font-size:15px}
     .stat span{font-size:9.5px;margin:2px 0 3px}
     .stat b{font-size:clamp(13px,4.1vw,16px);letter-spacing:-.5px}
-
     .install-card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:11px;padding:14px}
     .install-card .ic{width:46px;height:46px}
     .install-card .ic img{width:30px;height:30px}
     .install-card b{font-size:13.5px}
     .install-card small{font-size:11px}
     .ins-card-btn{grid-column:1/-1;width:100%;padding:12px}
-
     .panel{padding:14px;border-radius:20px}
     .panel h3{font-size:13.5px;margin-bottom:8px}
     .link-btn{padding:8px 10px;font-size:11.5px}
@@ -433,16 +449,41 @@
     .dr-id small{font-size:10px}
     .dr-amt{font-size:12px}
     .home-foot{font-size:10.5px;padding-bottom:4px}
-
-    .stmt-head{padding:14px}
-    .stmt-side{width:100%;justify-content:space-between}
-    .stmt-total b{font-size:18px}
-    .stmt-legend .scroll-hint{margin-left:0;width:100%}
-    :root{--c1:34px;--c2:176px;--c3:80px;--cm:56px}
-    .t-ava{width:24px;height:24px}
-    .name-link{font-size:11.5px}
     .gate-card{padding:26px 20px}
     .month-grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+
+    /* ---------- স্টেটমেন্ট — মোবাইল ---------- */
+    :root{--c1:0px;--c2:140px;--c3:76px;--cm:54px}
+    .stmt-head{padding:13px;gap:10px;border-radius:20px;margin-bottom:10px}
+    .stmt-ic{width:40px;height:40px;font-size:19px;border-radius:14px}
+    .stmt-title h2{font-size:15px}
+    .stmt-side{width:100%;justify-content:space-between;gap:10px}
+    .stmt-total b{font-size:18px}
+    .stmt-print{padding:9px 14px;font-size:12px}
+    .stmt-legend{gap:10px;font-size:10.5px;margin:0 2px 8px}
+    .stmt-legend .scroll-hint{display:none}
+    .stmt-tools{margin:0 2px 8px;gap:8px}
+    .seg button{padding:7px 10px;font-size:11px}
+    .range-chip{font-size:10.5px;padding:5px 10px}
+    .month-jump{padding:2px 2px 8px;gap:5px}
+    .mj{font-size:10.5px;padding:6px 10px}
+    .table-wrap{max-height:58vh;max-height:58dvh;min-height:250px;border-radius:18px}
+    .col-sl{display:none}
+    .sub-sl{display:inline}
+    .col-name{left:0}
+    tbody .col-total,thead .col-total,tfoot .col-total{position:static;left:auto;box-shadow:none}
+    td.col-total.full{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+    td.col-total.partial{box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+    tbody .col-name,tfoot .col-name{box-shadow:10px 0 18px -14px rgba(2,6,23,.6)}
+    thead .col-name{box-shadow:0 10px 18px -14px rgba(2,6,23,.7),10px 0 18px -14px rgba(2,6,23,.6)}
+    thead tr:first-child th{height:30px;font-size:11px}
+    thead tr:nth-child(2) th{top:30px;height:26px}
+    th.m{font-size:10.5px}
+    .t-name{gap:6px}
+    .t-ava{width:22px;height:22px;font-size:9px}
+    .name-link{font-size:11.5px}
+    .sub{font-size:9px}
+    .tbl-progress{margin:8px 2px 0}
   }
   @media(max-width:420px){
     .status span.txt{display:none}
@@ -451,6 +492,7 @@
     .brand small{display:none}
   }
   @media(max-width:360px){
+    :root{--c2:124px;--c3:70px;--cm:50px}
     .hero{padding:14px}
     .hero-num{font-size:clamp(27px,10vw,34px)}
     .stat{padding:11px 4px}
@@ -462,22 +504,42 @@
     .cbar{min-width:30px}
     .appbar{padding-left:11px;padding-right:11px}
     .logo{width:36px;height:36px}
+    .stmt-tools{flex-direction:column;align-items:stretch}
+    .seg{justify-content:space-between}
+    .seg button{flex:1}
+    .range-chip{text-align:center}
   }
+
+  /* ---------- ঘনত্ব (লাইভ) ---------- */
+  body[data-dense=compact] th,body[data-dense=compact] td{padding:5px 6px}
+  body[data-dense=compact] table{font-size:11.5px}
+  body[data-dense=compact] .t-ava{width:22px;height:22px;font-size:9px}
+  body[data-dense=compact] .name-link{font-size:11.5px}
+  body[data-dense=compact] .sub{font-size:9px}
+  body[data-dense=compact] .sl-badge{width:20px;height:20px;font-size:10px}
+  body[data-dense=cozy] th,body[data-dense=cozy] td{padding:10px 9px}
+  body[data-dense=cozy] table{font-size:12.5px}
+  body[data-dense=cozy] .t-ava{width:30px;height:30px;font-size:10.5px}
+  body[data-dense=cozy] .name-link{font-size:12.5px}
+  body[data-dense=cozy] .sub{font-size:10px}
+
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   @media print{
-    :root{--bg-base:#fff;--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--solid:#fff;--solid-even:#fff;--hover-solid:#fff;--glass:#fff;--glass-strong:#fff;--shadow:none}
-    .bg,.appbar,.tabbar,.controls,#screen-home,#screen-members,.modal,#errorBanner,.stmt-legend,.tbl-progress,.stmt-print,.gate,#toast{display:none!important}
+    :root{--bg-base:#fff;--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--solid:#fff;--solid-even:#fff;--hover-solid:#fff;--glass:#fff;--glass-strong:#fff;--shadow:none;--c1:36px;--c2:190px;--c3:86px;--cm:56px}
+    .bg,.appbar,.tabbar,.controls,#screen-home,#screen-members,.modal,#errorBanner,.stmt-legend,.stmt-tools,.month-jump,.tbl-progress,.stmt-print,.gate,#toast{display:none!important}
     #screen-table{display:block!important}
     main{padding:0;max-width:none}
     .glass,.liquid{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:1px solid #cbd5e1}
     .liquid::before,.liquid::after{display:none}
-    .table-wrap{max-height:none;overflow:visible}
-    th,td{position:static!important;box-shadow:none!important}
+    .table-wrap{max-height:none;min-height:0;overflow:visible}
+    th,td{position:static!important;box-shadow:none!important;padding:6px 7px!important}
+    .col-sl{display:table-cell!important}
+    .sub-sl{display:none!important}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
 </head>
-<body class="locked" data-tab="home">
+<body class="locked" data-tab="home" data-dense="compact">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <filter id="liquid" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
@@ -591,10 +653,22 @@
         <div class="stmt-title"><div class="stmt-ic">📋</div><div><h2>Statement of Collection</h2><div class="stmt-sub"><span class="chip" id="stmtPeriod">—</span></div></div></div>
         <div class="stmt-side"><div class="stmt-total"><span>মোট জমা</span><b id="stmtTotal">—</b></div><button class="stmt-print no-print" id="stmtPrint">🖨 প্রিন্ট / PDF</button></div>
       </div>
+
       <div class="stmt-legend no-print">
         <span><i class="ld g"></i>পরিশোধিত</span><span><i class="ld r"></i>বকেয়া</span><span><i class="ld a"></i>মোট</span><span><i class="ld n"></i>চলতি মাস</span>
         <span class="scroll-hint">👉 ডানে-বামে স্ক্রল · নামে ট্যাপ করলে প্রোফাইল</span>
       </div>
+
+      <div class="stmt-tools no-print">
+        <div class="seg" role="group" aria-label="টেবিলের ঘনত্ব">
+          <button id="denseCompact" class="active">▦ কমপ্যাক্ট</button>
+          <button id="denseCozy">▤ আরামদায়ক</button>
+        </div>
+        <span class="range-chip" id="stmtRange">—</span>
+      </div>
+
+      <div class="month-jump no-print" id="monthJump" aria-label="মাসে যান"></div>
+
       <div class="table-wrap glass" id="tableWrap"><table id="grid"></table></div>
       <div class="tbl-progress no-print"><i id="tblProgress"></i></div>
     </section>
@@ -693,6 +767,7 @@ const $=s=>document.querySelector(s);
 const state={data:null,viewList:[],syncing:false,lastSync:0,modalSl:null,booted:false,timer:null};
 const gateState={fails:0,coolUntil:0,coolTimer:null};
 const ins={deferred:null,ios:false,standalone:false,autoShown:false};
+const grid={stickyW:0,rangeRaf:null,lastActive:-1};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n;};
 const fmt=n=>Number(n||0).toLocaleString('en-US');
@@ -927,7 +1002,62 @@ function renderCards(){
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal(i)}};
   });
 }
-function updateTblProgress(){const w=$('#tableWrap'),max=w.scrollWidth-w.clientWidth;$('#tblProgress').style.width=(max>0?(w.scrollLeft/max)*100:0)+'%';}
+
+/* ---------- স্টেটমেন্ট: ঘনত্ব, মাস-জাম্প, রেঞ্জ ---------- */
+function applyDense(mode){
+  document.body.dataset.dense=mode;ls.set('dg_dense',mode);
+  $('#denseCompact').classList.toggle('active',mode==='compact');
+  $('#denseCozy').classList.toggle('active',mode==='cozy');
+  grid.stickyW=0;
+  requestAnimationFrame(()=>{updateTblProgress();updateRange()});
+}
+function monthHeaders(){return Array.from(document.querySelectorAll('#grid thead tr:nth-child(2) th'))}
+function stickyWidth(){
+  if(grid.stickyW)return grid.stickyW;
+  const row=document.querySelector('#grid tbody tr');
+  if(!row)return 0;
+  let w=0;
+  for(const cell of row.children){
+    if(getComputedStyle(cell).position==='sticky')w+=cell.getBoundingClientRect().width;
+  }
+  grid.stickyW=w;return w;
+}
+function updateTblProgress(){
+  const w=$('#tableWrap'),max=w.scrollWidth-w.clientWidth;
+  $('#tblProgress').style.width=(max>0?(w.scrollLeft/max)*100:0)+'%';
+}
+function scrollToMonth(i){
+  const wrap=$('#tableWrap'),th=monthHeaders()[i];if(!th)return;
+  const left=th.getBoundingClientRect().left-wrap.getBoundingClientRect().left+wrap.scrollLeft-stickyWidth();
+  wrap.scrollTo({left:Math.max(0,left-2),behavior:reduceMotion?'auto':'smooth'});
+}
+function updateRange(){
+  const chip=$('#stmtRange');
+  if(document.body.dataset.tab!=='table'||!state.data){chip.textContent='—';return}
+  const wrap=$('#tableWrap'),ths=monthHeaders();
+  if(!ths.length){chip.textContent='—';return}
+  const wr=wrap.getBoundingClientRect(),sw=stickyWidth();
+  let first=-1,last=-1;
+  ths.forEach((th,i)=>{
+    const r=th.getBoundingClientRect();
+    if(r.width>0&&r.right>wr.left+sw+1&&r.left<wr.right-1){if(first<0)first=i;last=i}
+  });
+  if(first<0){chip.textContent='—';return}
+  const ms=state.data.months;
+  chip.textContent='👁 '+(first===last?ms[first]:ms[first]+' – '+ms[last]);
+  if(first!==grid.lastActive){
+    grid.lastActive=first;
+    const jump=$('#monthJump');
+    Array.from(jump.children).forEach((c,i)=>c.classList.toggle('active',i===first));
+    const act=jump.children[first];
+    if(act)jump.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:reduceMotion?'auto':'smooth'});
+  }
+}
+function onTableScroll(){
+  updateTblProgress();
+  if(grid.rangeRaf)return;
+  grid.rangeRaf=requestAnimationFrame(()=>{grid.rangeRaf=null;updateRange()});
+}
 function renderTable(){
   const d=state.data,goal=d.goalMonths,now=new Date();
   const nowLabel=MONTH_NAMES[now.getMonth()]+"'"+String(now.getFullYear()).slice(-2);
@@ -939,13 +1069,16 @@ function renderTable(){
       <td class="col-sl"><span class="sl-badge">${m.sl}</span></td>
       <td class="col-name"><div class="t-name"><span class="t-ava" style="--h:${hue(m.name)}">${esc(initials(m.name))}</span>
         <span class="t-txt"><button class="name-link" data-midx="${i}" title="${esc(m.name)}">${esc(m.name)}${m.full?' ✔':''}</button>
-        <span class="sub">${m.paidGoal}/${goal} মাস · ${m.dueAmount?'বাকি ৳'+fmt(m.dueAmount):'পূর্ণ 🎉'}</span></span></div></td>
+        <span class="sub"><span class="sub-sl">SL ${m.sl} · </span>${m.paidGoal}/${goal} মাস · ${m.dueAmount?'বাকি ৳'+fmt(m.dueAmount):'পূর্ণ 🎉'}</span></span></div></td>
       <td class="col-total ${m.full?'full':'partial'}">${fmt(m.total)}</td>
       ${m.pays.map(v=>v>0?`<td class="paid">${fmt(v)}</td>`:'<td class="due"></td>').join('')}</tr>`).join('');
   const foot=`<tfoot><tr><td class="col-sl"></td><td class="col-name tlabel">Total :</td><td class="col-total">${fmt(d.collected)}</td>${d.monthTotals.map(v=>`<td class="mt">${fmt(v)}</td>`).join('')}</tr></tfoot>`;
   $('#grid').innerHTML=head+'<tbody>'+body+'</tbody>'+foot;
   $('#grid').querySelectorAll('.name-link[data-midx]').forEach(el=>{el.onclick=()=>openModal(+el.dataset.midx)});
-  updateTblProgress();
+  $('#monthJump').innerHTML=d.months.map((m,i)=>`<button class="mj${m===nowLabel?' now':''}" data-mi="${i}">${esc(m)}</button>`).join('');
+  $('#monthJump').querySelectorAll('.mj').forEach(el=>{el.onclick=()=>scrollToMonth(+el.dataset.mi)});
+  grid.stickyW=0;grid.lastActive=-1;
+  requestAnimationFrame(()=>{updateTblProgress();updateRange()});
 }
 
 function fillModal(m){
@@ -1003,7 +1136,8 @@ function setTab(t){
   document.body.dataset.tab=t;ls.set('dg_tab',t);
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
   const sc=$('#screen-'+t);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter');
-  window.scrollTo(0,0);if(t==='table')requestAnimationFrame(updateTblProgress);
+  window.scrollTo(0,0);
+  if(t==='table'){grid.stickyW=0;requestAnimationFrame(()=>{updateTblProgress();updateRange()})}
 }
 function setStatus(kind,msg){const el=$('#syncStatus');el.className='status '+kind;el.innerHTML='<span class="dot"></span><span class="txt">'+msg+'</span>'}
 let toastTimer=null;
@@ -1096,14 +1230,16 @@ window.addEventListener('appinstalled',()=>{ins.deferred=null;ins.standalone=tru
 /* ---------- লক / আনলক ---------- */
 function wipeApp(){
   state.data=null;state.viewList=[];state.modalSl=null;
-  ['#cardsView','#grid','#dueList','#chart','#modalContent'].forEach(s=>{$(s).innerHTML=''});
+  ['#cardsView','#grid','#dueList','#chart','#modalContent','#monthJump'].forEach(s=>{$(s).innerHTML=''});
   const hd=$('#heroDeposit');hd.textContent='৳0';hd._v=0;
   $('#heroPct').textContent='0%';$('#heroRingFg').style.strokeDasharray='0 213.6';
   $('#heroBarPct').textContent='0%';$('#heroBarFill').style.width='0%';
   $('#heroTarget').textContent='লক্ষ্য —';$('#heroMembers').textContent='—';$('#heroPer').textContent='—';
   $('#statTarget').textContent='—';$('#statDue').textContent='—';$('#statDone').textContent='—';
-  $('#stmtTotal').textContent='—';$('#stmtPeriod').textContent='—';$('#memberCount').textContent='—';
+  $('#stmtTotal').textContent='—';$('#stmtPeriod').textContent='—';$('#stmtRange').textContent='—';
+  $('#memberCount').textContent='—';
   $('#dueBadge').hidden=true;$('#errorBanner').hidden=true;$('#tblProgress').style.width='0%';
+  grid.stickyW=0;grid.lastActive=-1;
   hideToast();closeInstall();
 }
 function bootApp(){
@@ -1170,6 +1306,7 @@ if('serviceWorker' in navigator){
   $('#refreshSec').textContent=CONFIG.REFRESH_SECONDS;
   $('#sheetLink').href=`https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/edit`;
   $('#todayDate').textContent=new Date().toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  applyDense(ls.get('dg_dense')||(innerWidth<600?'compact':'cozy'));
   detectInstallEnv();
 
   $('#gateForm').onsubmit=e=>{e.preventDefault();tryUnlock()};
@@ -1182,11 +1319,13 @@ if('serviceWorker' in navigator){
   $('#dueAll').onclick=()=>{$('#sort').value='dueMon';renderViews();setTab('members')};
   $('#sheetClose').onclick=closeModal;$('#modalBackdrop').onclick=closeModal;
   $('#stmtPrint').onclick=()=>window.print();
+  $('#denseCompact').onclick=()=>applyDense('compact');
+  $('#denseCozy').onclick=()=>applyDense('cozy');
   $('#installBtn').onclick=openInstall;$('#installCardBtn').onclick=openInstall;
   $('#insInstall').onclick=doInstall;$('#insLater').onclick=dismissInstall;
   $('#installClose').onclick=dismissInstall;$('#installBackdrop').onclick=dismissInstall;
-  $('#tableWrap').addEventListener('scroll',updateTblProgress,{passive:true});
-  window.addEventListener('resize',updateTblProgress);
+  $('#tableWrap').addEventListener('scroll',onTableScroll,{passive:true});
+  window.addEventListener('resize',()=>{grid.stickyW=0;grid.lastActive=-1;updateTblProgress();updateRange()});
   document.querySelectorAll('.tab').forEach(b=>{b.onclick=()=>setTab(b.dataset.tab)});
   document.addEventListener('keydown',e=>{
     if(insOpen()){if(e.key==='Escape')dismissInstall();return}
