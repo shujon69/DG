@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PIN Signature Tool — Dream Goal</title>
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#eef2ff;--ink:#0f172a;--muted:#5b6b84;--line:rgba(15,23,42,.12);--brand:#4f46e5;--violet:#7c3aed;
@@ -21,8 +23,9 @@
   .card{width:100%;max-width:520px;background:var(--glass);border:1px solid var(--brd);border-radius:26px;
     box-shadow:var(--shadow),inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(18px) saturate(175%);backdrop-filter:blur(18px) saturate(175%);padding:26px}
   .head{display:flex;gap:13px;align-items:center;margin-bottom:16px}
-  .ic{width:50px;height:50px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;
+  .ic{width:50px;height:50px;border-radius:16px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(135deg,var(--brand),var(--violet));box-shadow:0 8px 20px rgba(99,102,241,.4)}
+  .ic img{width:100%;height:100%;display:block}
   h1{margin:0;font-size:19px}
   .head p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
   .warn{font-size:11.5px;line-height:1.7;color:var(--amber);background:rgba(245,158,11,.16);
@@ -55,12 +58,13 @@
     border:1px solid rgba(239,68,68,.3);border-radius:12px;padding:9px 12px;display:none}
   .err.show{display:block}
   .foot{margin-top:16px;font-size:10.5px;color:var(--muted);text-align:center;line-height:1.7}
+  @media(max-width:480px){.card{padding:20px}.row{flex-direction:column}}
 </style>
 </head>
 <body>
 <div class="card">
   <div class="head">
-    <div class="ic">🔑</div>
+    <div class="ic"><img src="../icons/icon-192.png" alt="" onerror="this.onerror=null;this.src='../icons/icon.svg'"></div>
     <div><h1>PIN Signature Tool</h1><p>নতুন PIN-এর সিগনেচার বানিয়ে অ্যাপে বসান</p></div>
   </div>
 
@@ -83,7 +87,7 @@
     <ol class="steps">
       <li>ওপরের লাইনটি কপি করুন</li>
       <li><code>index.html</code> খুঁজুন <code>const GATE_SIG</code> — পুরোনো লাইনটি replace করুন</li>
-      <li><code>sw.js</code>-এ <code>VERSION</code> এক ধাপ বাড়ান (যেমন <code>v3</code> → <code>v4</code>)</li>
+      <li><code>sw.js</code>-এ <code>VERSION</code> এক ধাপ বাড়ান (যেমন <code>v6</code> → <code>v7</code>)</li>
       <li>Commit করুন — সবাই নতুন PIN দিয়ে অ্যাপ খুলবে</li>
     </ol>
   </div>
