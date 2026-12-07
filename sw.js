@@ -1,11 +1,19 @@
 /* Dream Goal — Service Worker (offline app shell; Google Sheet stays live) */
-const VERSION = 'dream-goal-v3';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/maskable.svg'];
+const VERSION = 'dream-goal-v6';
+const SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon.svg'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(VERSION)
-      .then(cache => cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
+      .then(cache => Promise.all(SHELL.map(u =>
+        cache.add(new Request(u, { cache: 'reload' })).catch(() => null)
+      )))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
@@ -52,6 +60,13 @@ self.addEventListener('fetch', event => {
       if (res && res.status === 200 && res.type === 'basic') cache.put(req, res.clone());
       return res;
     }).catch(() => null);
-    return hit || (await network) || Response.error();
+    if (hit) return hit;
+    const fresh = await network;
+    if (fresh) return fresh;
+    if (url.pathname.endsWith('/icons/icon-192.png')) {
+      const svg = await cache.match('./icons/icon.svg');
+      if (svg) return svg;
+    }
+    return Response.error();
   })());
 });
