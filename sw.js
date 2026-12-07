@@ -1,12 +1,6 @@
-/* Dream Goal — Service Worker (app shell offline + live sheet untouched) */
-const VERSION = 'dream-goal-v1';
-const SHELL = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icons/icon.svg',
-  './icons/maskable.svg'
-];
+/* Dream Goal — Service Worker (offline app shell; Google Sheet stays live) */
+const VERSION = 'dream-goal-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/maskable.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -32,9 +26,9 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // Google Sheets / fonts stay live
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/tools/')) return;
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
