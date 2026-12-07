@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIN Signature Tool — Dream Goal</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#eef2ff;--ink:#0f172a;--muted:#5b6b84;--line:rgba(15,23,42,.12);--brand:#4f46e5;--violet:#7c3aed;
+    --cyan:#0891b2;--green:#16a34a;--red:#dc2626;--amber:#d97706;--glass:rgba(255,255,255,.72);--brd:rgba(255,255,255,.85);
+    --shadow:0 10px 34px rgba(31,38,135,.16);--spring:cubic-bezier(.34,1.45,.64,1)}
+  *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--brand) transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#818cf8,var(--violet));border-radius:99px;border:3px solid transparent;background-clip:padding-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:'Hind Siliguri','Segoe UI',system-ui,sans-serif;
+    background:radial-gradient(1000px 600px at 5% -10%,#e0e7ff,transparent 60%),
+      radial-gradient(800px 500px at 100% 0,#fae8ff,transparent 55%),
+      radial-gradient(800px 600px at 50% 110%,#cffafe,transparent 55%),var(--bg);
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:100%;max-width:520px;background:var(--glass);border:1px solid var(--brd);border-radius:26px;
+    box-shadow:var(--shadow),inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(18px) saturate(175%);backdrop-filter:blur(18px) saturate(175%);padding:26px}
+  .head{display:flex;gap:13px;align-items:center;margin-bottom:16px}
+  .ic{width:50px;height:50px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;
+    background:linear-gradient(135deg,var(--brand),var(--violet));box-shadow:0 8px 20px rgba(99,102,241,.4)}
+  h1{margin:0;font-size:19px}
+  .head p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .warn{font-size:11.5px;line-height:1.7;color:var(--amber);background:rgba(245,158,11,.16);
+    border:1px solid rgba(245,158,11,.32);border-radius:14px;padding:10px 13px;margin-bottom:16px}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:7px}
+  .field{display:flex;gap:6px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:2px 8px 2px 14px;transition:border-color .2s,box-shadow .2s}
+  .field:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px rgba(79,70,229,.09)}
+  input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:16px;padding:11px 0;color:var(--ink)}
+  .eye{border:0;background:transparent;font-size:16px;cursor:pointer;padding:9px;color:var(--muted)}
+  .btn{width:100%;margin-top:13px;border:0;border-radius:15px;padding:13px;font:inherit;font-size:14px;font-weight:700;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,var(--cyan),var(--brand));box-shadow:0 8px 22px rgba(8,145,178,.35);transition:transform .2s var(--spring)}
+  .btn:active{transform:scale(.98)}
+  .out{margin-top:16px;display:none}
+  .out.show{display:block;animation:pop .35s var(--spring)}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  pre{margin:0;background:#0f172a;color:#e2e8f0;border-radius:15px;padding:14px;font-size:13px;overflow-x:auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.7}
+  pre .k{color:#22d3ee}pre .v{color:#fbbf24}
+  .row{display:flex;gap:9px;margin-top:11px}
+  .mini{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:13px;padding:10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .2s var(--spring)}
+  .mini:active{transform:scale(.97)}
+  .mini.ok{color:var(--green);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.12)}
+  .steps{margin:16px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+  .steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.6;
+    background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+  .steps li::before{content:counter(s);flex:none;width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--brand),var(--violet))}
+  code{background:rgba(79,70,229,.1);color:var(--brand);border-radius:5px;padding:1px 5px;font-size:11.5px}
+  .err{margin-top:11px;font-size:12px;font-weight:600;color:var(--red);background:rgba(239,68,68,.13);
+    border:1px solid rgba(239,68,68,.3);border-radius:12px;padding:9px 12px;display:none}
+  .err.show{display:block}
+  .foot{margin-top:16px;font-size:10.5px;color:var(--muted);text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <div class="ic">🔑</div>
+    <div><h1>PIN Signature Tool</h1><p>নতুন PIN-এর সিগনেচার বানিয়ে অ্যাপে বসান</p></div>
+  </div>
+
+  <div class="warn">⚠️ এই টুল শুধু আপনার নিজের ডিভাইসে চালান। এখানে টাইপ করা PIN কোথাও পাঠানো হয় না — সব হিসাব এই পেজেই হয়। জেনারেট করা সিগনেচার থেকে PIN সহজে বের করা যায় না।</div>
+
+  <label for="pin">নতুন PIN লিখুন (case-sensitive)</label>
+  <div class="field">
+    <input id="pin" type="password" placeholder="যেমন: MyPass2026" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button class="eye" id="eye" type="button" aria-label="দেখান">👁</button>
+  </div>
+  <button class="btn" id="gen">সিগনেচার তৈরি করুন →</button>
+  <div class="err" id="err">❌ অন্তত ৪টি অক্ষরের PIN দিন।</div>
+
+  <div class="out" id="out">
+    <pre id="code"></pre>
+    <div class="row">
+      <button class="mini" id="copy">📋 কপি করুন</button>
+      <button class="mini" id="reset">↺ নতুন করে</button>
+    </div>
+    <ol class="steps">
+      <li>ওপরের লাইনটি কপি করুন</li>
+      <li><code>index.html</code> খুঁজুন <code>const GATE_SIG</code> — পুরোনো লাইনটি replace করুন</li>
+      <li><code>sw.js</code>-এ <code>VERSION</code> এক ধাপ বাড়ান (যেমন <code>v3</code> → <code>v4</code>)</li>
+      <li>Commit করুন — সবাই নতুন PIN দিয়ে অ্যাপ খুলবে</li>
+    </ol>
+  </div>
+
+  <div class="foot">PIN কখনো ফাইলে সেভ হয় না · শুধু একমুখী সিগনেচার সেভ হয়</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+function signature(v){
+  let a=0,b=0;
+  for(let i=0;i<v.length;i++){
+    const c=v.charCodeAt(i);
+    a=(a*131+c)%1000000007;
+    b=(b*137+c)%998244353;
+  }
+  return {n:v.length,a:a,b:b};
+}
+function line(s){return 'const GATE_SIG = { n: '+s.n+', a: '+s.a+', b: '+s.b+' };';}
+function generate(){
+  const v=$('#pin').value;
+  if(v.length<4){$('#err').classList.add('show');$('#out').classList.remove('show');return}
+  $('#err').classList.remove('show');
+  const s=signature(v);
+  $('#code').innerHTML='<span class="k">const</span> GATE_SIG = { <span class="k">n</span>: <span class="v">'+s.n+
+    '</span>, <span class="k">a</span>: <span class="v">'+s.a+'</span>, <span class="k">b</span>: <span class="v">'+s.b+'</span> };';
+  $('#out').classList.add('show');
+  $('#copy').textContent='📋 কপি করুন';$('#copy').classList.remove('ok');
+  $('#copy').dataset.raw=line(s);
+}
+$('#gen').onclick=generate;
+$('#pin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();generate()}};
+$('#pin').oninput=()=>$('#err').classList.remove('show');
+$('#eye').onclick=()=>{const i=$('#pin'),show=i.type==='password';i.type=show?'text':'password';$('#eye').textContent=show?'🙈':'👁';i.focus()};
+$('#copy').onclick=async()=>{
+  const raw=$('#copy').dataset.raw||'';if(!raw)return;
+  try{await navigator.clipboard.writeText(raw)}catch(_){
+    const t=document.createElement('textarea');t.value=raw;t.style.position='fixed';t.style.opacity='0';
+    document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();
+  }
+  $('#copy').textContent='✓ কপি হয়েছে';$('#copy').classList.add('ok');
+  setTimeout(()=>{$('#copy').textContent='📋 কপি করুন';$('#copy').classList.remove('ok')},2200);
+};
+$('#reset').onclick=()=>{$('#pin').value='';$('#out').classList.remove('show');$('#pin').focus()};
+})();
+</script>
+</body>
+</html>
