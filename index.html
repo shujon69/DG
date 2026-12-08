@@ -522,6 +522,24 @@
   body[data-dense=cozy] .name-link{font-size:12.5px}
   body[data-dense=cozy] .sub{font-size:10px}
 
+  /* ---------- অ্যানিমেশন ---------- */
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px)}}
+  @keyframes growY{from{transform:scaleY(0)}}
+  @keyframes growX{from{transform:scaleX(0)}}
+  @keyframes popIn{from{opacity:0;transform:scale(.85)}}
+  .mcard,.due-row{animation:riseIn .4s ease backwards}
+  .cbar .cb i{transform-origin:bottom;animation:growY .6s cubic-bezier(.2,.8,.2,1) backwards}
+  .mbar i,.pbar i{transform-origin:left;animation:growX .8s .15s cubic-bezier(.2,.8,.2,1) backwards}
+  .ptile,.mchip{animation:popIn .3s ease backwards}
+  .mcard:nth-child(2),.due-row:nth-child(2),.ptile:nth-child(2){animation-delay:.05s}
+  .mcard:nth-child(3),.due-row:nth-child(3),.ptile:nth-child(3){animation-delay:.1s}
+  .mcard:nth-child(4),.due-row:nth-child(4),.ptile:nth-child(4){animation-delay:.15s}
+  .mcard:nth-child(5),.due-row:nth-child(5){animation-delay:.2s}
+  .mcard:nth-child(n+6),.due-row:nth-child(6){animation-delay:.25s}
+  .mchip:nth-child(3n+2){animation-delay:.04s}
+  .mchip:nth-child(3n){animation-delay:.08s}
+  button,.mcard{-webkit-tap-highlight-color:transparent}
+  button:active:not(:disabled),.mcard:active{scale:.97}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   @media print{
     :root{--bg-base:#fff;--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--solid:#fff;--solid-even:#fff;--hover-solid:#fff;--glass:#fff;--glass-strong:#fff;--shadow:none;--c1:36px;--c2:190px;--c3:86px;--cm:56px}
@@ -567,7 +585,7 @@
       <div class="gate-err" id="gateErr" hidden>❌ ভুল PIN! সঠিক PIN দিন।</div>
     </form>
     <div class="gate-case">⚠️ PIN case-sensitive — ছোট/বড় হাতের অক্ষর হুবহু মিলতে হবে</div>
-    <div class="gate-foot">🔒 অনুমোদিত সদস্যদের জন্য সংরক্ষিত<br>প্রতিবার অ্যাপ খুলতে PIN লাগবে</div>
+    <div class="gate-foot">🔒 অনুমোদিত সদস্যদের জন্য সংরক্ষিত<br>৫ মিনিটের বেশি বন্ধ থাকলে আবার PIN লাগবে</div>
   </div>
 </div>
 
@@ -719,7 +737,7 @@
           <button class="ins-btn primary" id="insInstall">📲 ইনস্টল করুন</button>
           <button class="ins-btn ghost" id="insLater">পরে</button>
         </div>
-        <div class="ins-note" id="insNote">ইনস্টল করলেও প্রতিবার খুলতে PIN লাগবে।</div>
+        <div class="ins-note" id="insNote">ইনস্টল করলেও PIN সুরক্ষা থাকবে।</div>
       </div>
     </div>
   </div>
@@ -905,7 +923,7 @@ function renderHome(){
   const max=Math.max(...d.monthTotals,1);
   $('#chart').innerHTML=d.months.map((mo,i)=>{
     const v=d.monthTotals[i]||0,h=v>0?Math.max(v/max*100,6):2;
-    return `<div class="cbar" title="${esc(mo)}: ৳${fmt(v)}"><span class="cv">${v?(v>=1000?(v/1000)+'k':v):''}</span><div class="cb"><i style="height:${h}%" class="${v?'':'zero'}"></i></div><span class="cl">${esc(mo)}</span></div>`;
+    return `<div class="cbar" title="${esc(mo)}: ৳${fmt(v)}"><span class="cv">${v?(v>=1000?+(v/1000).toFixed(1)+'k':v):''}</span><div class="cb"><i style="height:${h}%" class="${v?'':'zero'}"></i></div><span class="cl">${esc(mo)}</span></div>`;
   }).join('');
   const dues=d.members.filter(m=>m.dueAmount>0).sort((a,b)=>b.dueAmount-a.dueAmount).slice(0,6);
   $('#dueList').innerHTML=dues.length?dues.map(m=>`
@@ -1096,9 +1114,10 @@ async function sync(){
   state.syncing=true;$('#refreshBtn').classList.add('spinning');setStatus('busy','সিঙ্ক…');
   try{
     const rows=await fetchSheet();if(!state.booted)return;
-    state.data=parseStatement(rows);state.lastSync=Date.now();
+    const data=parseStatement(rows),sig=JSON.stringify(rows),changed=sig!==state.sig;
+    state.data=data;state.sig=sig;state.lastSync=Date.now();
     ls.set(CACHE_KEY,JSON.stringify({t:state.lastSync,rows}));
-    $('#errorBanner').hidden=true;renderAll();
+    $('#errorBanner').hidden=true;if(changed)renderAll();else enrich(data);
     setStatus('ok','লাইভ · '+new Date().toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){
     if(!state.booted)return;
@@ -1131,9 +1150,9 @@ function renderInstallMode(){
   $('#insManualSteps').hidden=native||ios;
   $('#insInstall').hidden=!native;
   $('#insLater').textContent=native?'পরে':'বুঝেছি';
-  $('#insNote').textContent=ios?'iPhone/iPad-এ Safari থেকেই ইনস্টল করতে হয়। ইনস্টলের পরেও PIN লাগবে।'
-    :native?'ইনস্টল করলেও প্রতিবার খুলতে PIN লাগবে।'
-    :'ব্রাউজার মেনু থেকে ইনস্টল করুন। ইনস্টলের পরেও প্রতিবার PIN লাগবে।';
+  $('#insNote').textContent=ios?'iPhone/iPad-এ Safari থেকেই ইনস্টল করতে হয়। ইনস্টলের পরেও PIN সুরক্ষা থাকবে।'
+    :native?'ইনস্টল করলেও PIN সুরক্ষা থাকবে।'
+    :'ব্রাউজার মেনু থেকে ইনস্টল করুন। ইনস্টলের পরেও PIN সুরক্ষা থাকবে।';
 }
 function openInstall(){
   if(ins.standalone){toast('অ্যাপ ইতিমধ্যে ইনস্টল করা আছে ✓');return}
@@ -1170,8 +1189,19 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ins.deferre
 window.addEventListener('appinstalled',()=>{ins.deferred=null;ins.standalone=true;ls.del(DISMISS_KEY);refreshInstallUI();closeInstall();toast('অ্যাপ ইনস্টল সম্পন্ন 🎉')});
 
 /* ---------- লক / আনলক ---------- */
+/* শেষ ব্যবহারের ৫ মিনিটের মধ্যে অ্যাপ খুললে PIN চাইবে না */
+const UNLOCK_KEY='dg_unlocked_at', UNLOCK_MS=5*60*1000;
+function sessionValid(){
+  const t=Number(ls.get(UNLOCK_KEY)),age=Date.now()-t;
+  return t>0&&age>=0&&age<UNLOCK_MS&&ls.get(UNLOCK_KEY+'_sig')===String(GATE_SIG.a);
+}
+function touchSession(){
+  if(!state.booted)return;
+  ls.set(UNLOCK_KEY,String(Date.now()));ls.set(UNLOCK_KEY+'_sig',String(GATE_SIG.a));
+}
+function clearSession(){ls.del(UNLOCK_KEY);ls.del(UNLOCK_KEY+'_sig')}
 function wipeApp(){
-  state.data=null;state.viewList=[];state.modalSl=null;
+  state.data=null;state.sig=null;state.viewList=[];state.modalSl=null;
   ['#cardsView','#grid','#dueList','#chart','#modalContent','#monthJump'].forEach(s=>{$(s).innerHTML=''});
   const hd=$('#heroDeposit');hd.textContent='৳0';hd._v=0;
   $('#heroPct').textContent='0%';$('#heroRingFg').style.strokeDasharray='0 213.6';
@@ -1189,7 +1219,7 @@ function bootApp(){
   state.booted=true;
   const urlTab=new URLSearchParams(location.search).get('tab');
   setTab(['home','members','table'].includes(urlTab)?urlTab:(ls.get('dg_tab')||'home'));
-  try{const c=JSON.parse(ls.get(CACHE_KEY));if(c&&c.rows)state.data=parseStatement(c.rows)}catch(_){}
+  try{const c=JSON.parse(ls.get(CACHE_KEY));if(c&&c.rows){state.data=parseStatement(c.rows);state.sig=JSON.stringify(c.rows)}}catch(_){}
   if(!state.data)state.data=parseStatement(SEED_ROWS);
   renderAll();setStatus('busy','লোড…');sync();
   state.timer=setInterval(sync,CONFIG.REFRESH_SECONDS*1000);
@@ -1211,7 +1241,7 @@ function tryUnlock(){
   if(gateMatches($('#gateInput').value.trim())){
     gateState.fails=0;$('#gateErr').hidden=true;$('#gateField').classList.remove('bad');
     $('#gateInput').value='';$('#gateInput').blur();
-    document.body.classList.remove('locked');bootApp();
+    document.body.classList.remove('locked');bootApp();touchSession();
   }else{
     gateState.fails++;
     if(gateState.fails>=CONFIG.MAX_TRIES){gateError('❌ '+CONFIG.MAX_TRIES+' বার ভুল PIN। কিছুক্ষণ লক করা হলো।');startCooldown()}
@@ -1221,7 +1251,7 @@ function tryUnlock(){
   }
 }
 function lockApp(){
-  closeModal();if(state.timer){clearInterval(state.timer);state.timer=null}
+  clearSession();closeModal();if(state.timer){clearInterval(state.timer);state.timer=null}
   state.booted=false;wipeApp();document.body.classList.add('locked');
   $('#gateInput').value='';$('#gateInput').type='password';$('#gateEye').textContent='👁';
   $('#gateErr').hidden=true;$('#gateField').classList.remove('bad');
@@ -1276,8 +1306,12 @@ if('serviceWorker' in navigator){
   document.addEventListener('visibilitychange',()=>{if(state.booted&&!document.hidden&&Date.now()-state.lastSync>CONFIG.REFRESH_SECONDS*1000)sync()});
   window.addEventListener('online',()=>{if(state.booted)sync()});
   window.addEventListener('offline',()=>{if(state.booted)setStatus('err','অফলাইন')});
-  window.addEventListener('pageshow',e=>{if(e.persisted)lockApp()});
-  setTimeout(()=>$('#gateInput').focus({preventScroll:true}),450);
+  window.addEventListener('pageshow',e=>{if(e.persisted&&!sessionValid())lockApp()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)touchSession()});
+  window.addEventListener('pagehide',()=>{if(!document.hidden)touchSession()});
+  setInterval(()=>{if(!document.hidden)touchSession()},15000);
+  if(sessionValid()){document.body.classList.remove('locked');bootApp();touchSession()}
+  else setTimeout(()=>$('#gateInput').focus({preventScroll:true}),450);
 })();
 
 })();
