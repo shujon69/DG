@@ -1,11 +1,22 @@
 /* Dream Goal — Service Worker (offline app shell; Google Sheet stays live) */
-const VERSION = 'dream-goal-v9';
+const VERSION = 'dream-goal-v10';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
-  './icons/icon.svg'
+  './icons/icon.svg',
+  './member/1%20Rasel.png',
+  './member/2%20Moshiur.png',
+  './member/3%20Sanowar.png',
+  './member/4%20Jakir.png',
+  './member/5%20Shariful.png',
+  './member/6%20Mokhlesur.png',
+  './member/7%20Mydul.png',
+  './member/8%20Samiul.png',
+  './member/9%20Rokon.png',
+  './member/10%20FORHAD.png',
+  './member/11%20SUJAN.png'
 ];
 
 self.addEventListener('install', event => {
