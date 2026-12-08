@@ -1,5 +1,5 @@
 /* Dream Goal — Service Worker (offline app shell; Google Sheet stays live) */
-const VERSION = 'dream-goal-v8';
+const VERSION = 'dream-goal-v9';
 const SHELL = [
   './',
   './index.html',
