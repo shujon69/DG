@@ -173,6 +173,19 @@
   .cbar:nth-child(4n+3) .cb i:not(.zero){background:linear-gradient(180deg,#f0abfc,var(--magenta))}
   .cbar:nth-child(4n+4) .cb i:not(.zero){background:linear-gradient(180deg,#fbbf24,#f97316)}
   .cl{font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .chart-years{display:flex;flex-direction:column;gap:4px}
+  .chart-year+.chart-year{border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+  .cy-head{display:flex;align-items:center;gap:8px;margin:0 2px 4px;flex-wrap:wrap}
+  .cy-badge{font-size:11px;font-weight:700;color:#fff;padding:3px 11px;border-radius:999px;
+    background:linear-gradient(135deg,var(--brand),var(--violet));box-shadow:0 3px 10px rgba(99,102,241,.3)}
+  .chart-year:nth-child(3n+2) .cy-badge{background:linear-gradient(135deg,var(--cyan),var(--brand))}
+  .chart-year:nth-child(3n) .cy-badge{background:linear-gradient(135deg,var(--amber-2),#f97316)}
+  .cy-badge.now{box-shadow:0 0 0 3px var(--amber-soft),0 3px 10px rgba(99,102,241,.3)}
+  .cy-now{font-size:9.5px;font-weight:700;color:var(--amber);background:var(--amber-soft);
+    border:1px solid rgba(245,158,11,.32);padding:2px 8px;border-radius:999px}
+  .cy-total{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted)}
+  .chart-year .cbar{max-width:68px}
+  @media(max-width:600px){.chart-year .cbar{max-width:52px}.cy-head{gap:6px}.cy-total{font-size:10.5px}}
   .due-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 8px;border:0;background:transparent;border-radius:16px;cursor:pointer;color:var(--ink);text-align:left;transition:background .2s}
   .due-row:hover{background:var(--hover)}
   .due-row:active{transform:scale(.98)}
@@ -646,7 +659,7 @@
         </section>
         <div class="installed-note" id="installedNote" hidden>✓ অ্যাপ ইনস্টল করা আছে — হোম স্ক্রিন থেকে খুলুন</div>
 
-        <section class="panel glass"><h3>📊 মাসিক কালেকশন</h3><div class="chart" id="chart"></div></section>
+        <section class="panel glass"><h3>📊 মাসিক কালেকশন</h3><div class="chart-years" id="chart"></div></section>
         <section class="panel glass"><h3>⏳ যাদের বকেয়া আছে <button class="link-btn" id="dueAll">সব দেখুন ›</button></h3><div id="dueList"></div></section>
 
         <div class="home-foot">
@@ -925,11 +938,25 @@ function renderHome(){
   $('#statTarget').textContent='৳'+fmt(target);
   $('#statDue').textContent='৳'+fmt(Math.max(target-d.collected,0));
   $('#statDone').textContent=done+' / '+d.members.length;
-  const max=Math.max(...d.monthTotals,1);
-  $('#chart').innerHTML=d.months.map((mo,i)=>{
-    const v=d.monthTotals[i]||0,h=v>0?Math.max(v/max*100,6):2;
-    return `<div class="cbar" title="${esc(mo)}: ৳${fmt(v)}"><span class="cv">${v?(v>=1000?+(v/1000).toFixed(1)+'k':v):''}</span><div class="cb"><i style="height:${h}%" class="${v?'':'zero'}"></i></div><span class="cl">${esc(mo)}</span></div>`;
-  }).reverse().join('');
+  const max=Math.max(...d.monthTotals,1),nowY=new Date().getFullYear();
+  const yGroups=new Map();
+  d.months.forEach((mo,i)=>{
+    const mm=String(mo).match(/['’\-]\s*(\d{2,4})\s*$/);
+    const y=mm?(mm[1].length===2?2000+Number(mm[1]):Number(mm[1])):0;
+    if(!yGroups.has(y))yGroups.set(y,[]);
+    yGroups.get(y).push({mo,v:d.monthTotals[i]||0});
+  });
+  $('#chart').innerHTML=[...yGroups.keys()].sort((a,b)=>b-a).map(y=>{
+    const items=yGroups.get(y).slice().reverse(),sum=items.reduce((a,x)=>a+x.v,0);
+    const bars=items.map(({mo,v})=>{
+      const h=v>0?Math.max(v/max*100,6):2;
+      const lbl=esc(String(mo).replace(/\s*['’\-]\s*\d{2,4}\s*$/,''))||esc(mo);
+      return `<div class="cbar" title="${esc(mo)}: ৳${fmt(v)}"><span class="cv">${v?(v>=1000?+(v/1000).toFixed(1)+'k':v):''}</span><div class="cb"><i style="height:${h}%" class="${v?'':'zero'}"></i></div><span class="cl">${lbl}</span></div>`;
+    }).join('');
+    return `<div class="chart-year">
+      <div class="cy-head"><span class="cy-badge${y===nowY?' now':''}">${y||'অন্যান্য'}</span>${y===nowY?'<span class="cy-now">চলতি</span>':''}<span class="cy-total">মোট ৳${fmt(sum)}</span></div>
+      <div class="chart">${bars}</div></div>`;
+  }).join('');
   const dues=d.members.filter(m=>m.dueAmount>0).sort((a,b)=>b.dueAmount-a.dueAmount).slice(0,6);
   $('#dueList').innerHTML=dues.length?dues.map(m=>`
     <button class="due-row" data-sl="${m.sl}">
