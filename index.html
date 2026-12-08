@@ -924,7 +924,7 @@ function renderHome(){
   $('#chart').innerHTML=d.months.map((mo,i)=>{
     const v=d.monthTotals[i]||0,h=v>0?Math.max(v/max*100,6):2;
     return `<div class="cbar" title="${esc(mo)}: ৳${fmt(v)}"><span class="cv">${v?(v>=1000?+(v/1000).toFixed(1)+'k':v):''}</span><div class="cb"><i style="height:${h}%" class="${v?'':'zero'}"></i></div><span class="cl">${esc(mo)}</span></div>`;
-  }).join('');
+  }).reverse().join('');
   const dues=d.members.filter(m=>m.dueAmount>0).sort((a,b)=>b.dueAmount-a.dueAmount).slice(0,6);
   $('#dueList').innerHTML=dues.length?dues.map(m=>`
     <button class="due-row" data-sl="${m.sl}">
