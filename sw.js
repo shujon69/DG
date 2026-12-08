@@ -1,5 +1,5 @@
 /* Dream Goal — Service Worker (offline app shell; Google Sheet stays live) */
-const VERSION = 'dream-goal-v6';
+const VERSION = 'dream-goal-v8';
 const SHELL = [
   './',
   './index.html',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', event => {
       try {
         const fresh = await fetch(req);
         const cache = await caches.open(VERSION);
-        cache.put('./index.html', fresh.clone());
+        if (fresh.ok) cache.put('./index.html', fresh.clone());
         return fresh;
       } catch (_) {
         const cache = await caches.open(VERSION);
