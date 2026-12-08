@@ -554,6 +554,8 @@
     .sub-sl{display:none!important}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
+  .avatar.sm,.avatar.big,.t-ava{position:relative;inset:auto}
+  .ava-img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
 </style>
 </head>
 <body class="locked" data-tab="home" data-dense="compact">
@@ -801,6 +803,9 @@ const SEED_ROWS=(()=>{const rows=[['SL','Full Name','Total Amount',...SEED_MONTH
   SEED_MEMBERS.forEach(([sl,name,n])=>rows.push([sl,name,n*2000,...SEED_MONTHS.map((_,i)=>i<n?2000:'')]));
   rows.push(['','Total :','',...SEED_MONTHS.map((_,i)=>SEED_MEMBERS.reduce((a,[,,n])=>a+(i<n?2000:0),0))]);return rows;})();
 
+/* সদস্যদের ছবি: SL → member ফোল্ডারের ফাইল */
+const PHOTOS={1:'1 Rasel.png',2:'2 Moshiur.png',3:'3 Sanowar.png',4:'4 Jakir.png',5:'5 Shariful.png',6:'6 Mokhlesur.png',7:'7 Mydul.png',8:'8 Samiul.png',9:'9 Rokon.png',10:'10 FORHAD.png',11:'11 SUJAN.png'};
+function photo(m){const f=PHOTOS[Number(m.sl)];return f?`<img class="ava-img" src="member/${encodeURIComponent(f)}" alt="" onerror="this.remove()">`:''}
 function initials(name){
   const clean=String(name).replace(/\(.*?\)/g,' ').replace(/^\s*(?:(?:md|mohammad|mst|mr|ms)\.?\s+)+/i,'').replace(/[^A-Za-z\u0980-\u09FF\s-]/g,' ').trim();
   const w=clean.split(/[\s-]+/).filter(Boolean);
@@ -928,7 +933,7 @@ function renderHome(){
   const dues=d.members.filter(m=>m.dueAmount>0).sort((a,b)=>b.dueAmount-a.dueAmount).slice(0,6);
   $('#dueList').innerHTML=dues.length?dues.map(m=>`
     <button class="due-row" data-sl="${m.sl}">
-      <span class="avatar sm" style="--h:${hue(m.name)}">${esc(initials(m.name))}</span>
+      <span class="avatar sm" style="--h:${hue(m.name)}">${esc(initials(m.name))}${photo(m)}</span>
       <span class="dr-id"><b>${esc(m.name)}</b><small>${m.dueMonths} মাস বকেয়া · ${m.paidGoal}/${d.goalMonths} মাস জমা</small></span>
       <span class="dr-amt">৳${fmt(m.dueAmount)}</span><span class="dr-ch">›</span></button>`).join('')
     :'<div class="empty">🎉 কারও কোনো বকেয়া নেই!</div>';
@@ -948,7 +953,7 @@ function renderCards(){
     <article class="mcard glass${m.full?' full':''}" data-midx="${i}" tabindex="0" role="button" aria-label="${esc(m.name)} — প্রোফাইল দেখুন">
       <div class="mcard-top">
         <div class="avatar-ring"><svg class="ring" viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="26"/><circle class="ring-fg" cx="30" cy="30" r="26" style="stroke-dasharray:${(m.pct*1.6336).toFixed(1)} 163.4;stroke:${m.full?'var(--green)':'#6366f1'}"/></svg>
-          <div class="avatar" style="--h:${hue(m.name)}">${esc(initials(m.name))}</div></div>
+          <div class="avatar" style="--h:${hue(m.name)}">${esc(initials(m.name))}${photo(m)}</div></div>
         <div class="mcard-id"><div class="mname" title="${esc(m.name)}">${esc(m.name)}</div><div class="msub">SL ${String(m.sl).padStart(2,'0')} · ${m.paidGoal}/${goal} মাস জমা</div></div>
         ${badgeHTML(m)}
       </div>
@@ -1027,7 +1032,7 @@ function renderTable(){
     <tr>${d.months.map(m=>`<th class="m${m===nowLabel?' now':''}">${esc(m)}</th>`).join('')}</tr></thead>`;
   const body=state.viewList.map((m,i)=>`<tr>
       <td class="col-sl"><span class="sl-badge">${m.sl}</span></td>
-      <td class="col-name"><div class="t-name"><span class="t-ava" style="--h:${hue(m.name)}">${esc(initials(m.name))}</span>
+      <td class="col-name"><div class="t-name"><span class="t-ava" style="--h:${hue(m.name)}">${esc(initials(m.name))}${photo(m)}</span>
         <span class="t-txt"><button class="name-link" data-midx="${i}" title="${esc(m.name)}">${esc(m.name)}${m.full?' ✔':''}</button>
         <span class="sub"><span class="sub-sl">SL ${m.sl} · </span>${m.paidGoal}/${goal} মাস · ${m.dueAmount?'বাকি ৳'+fmt(m.dueAmount):'পূর্ণ 🎉'}</span></span></div></td>
       <td class="col-total ${m.full?'full':'partial'}">${fmt(m.total)}</td>
@@ -1051,7 +1056,7 @@ function fillModal(m){
   }).join('');
   const last=m.lastPaid>=0?d.months[m.lastPaid]:'—',first=m.firstDue>=0?d.months[m.firstDue]:null;
   $('#modalContent').innerHTML=`
-    <div class="phead"><div class="avatar big" style="--h:${hue(m.name)}">${esc(initials(m.name))}</div>
+    <div class="phead"><div class="avatar big" style="--h:${hue(m.name)}">${esc(initials(m.name))}${photo(m)}</div>
       <div><h2>${esc(m.name)}</h2><div class="psub">SL ${String(m.sl).padStart(2,'0')} · Dream Goal সদস্য</div>${badgeHTML(m)}</div></div>
     <div class="pstats">
       <div class="ptile"><span>মোট জমা</span><b>৳${fmt(m.total)}</b></div>
