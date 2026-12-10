@@ -569,6 +569,35 @@
   }
   .avatar.sm,.avatar.big,.t-ava{position:relative;inset:auto}
   .ava-img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+
+  /* ================= 3D টিল্ট ইফেক্ট (SHUJON কার্ডের মতো) ================= */
+  @property --t3a{syntax:'<angle>';initial-value:0deg;inherits:false}
+  .t3d{--rx:0deg;--ry:0deg;--mx:50%;--my:0%;--px:0;--py:0;position:relative;
+    transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition:transform .16s ease-out,box-shadow .3s ease,border-color .25s;will-change:transform}
+  .t3d.mcard:hover,.t3d.mcard:focus-visible{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px)}
+  .t3d.mcard:active{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.97)}
+  .t3d.t3d-on{box-shadow:0 26px 60px -18px rgba(49,46,129,.42),inset 0 1px 0 var(--hi)}
+  /* পয়েন্টার অনুসরণ করা আলো */
+  .t3d>.t3d-glare{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;opacity:0;
+    background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.62),rgba(255,255,255,.12) 38%,transparent 62%);
+    mix-blend-mode:soft-light;transition:opacity .35s ease}
+  .t3d.t3d-on>.t3d-glare{opacity:1}
+  /* ঘুরন্ত রঙিন বর্ডার */
+  .t3d>.t3d-rim{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;padding:1.6px;opacity:0;
+    background:conic-gradient(from var(--t3a),transparent 0deg,var(--cyan-2) 55deg,var(--brand) 120deg,var(--magenta) 190deg,var(--amber-2) 255deg,transparent 330deg);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+    animation:t3dSpin 10s linear infinite;transition:opacity .35s ease}
+  .t3d.t3d-rim-on>.t3d-rim,.t3d.t3d-on>.t3d-rim{opacity:.85}
+  @keyframes t3dSpin{to{--t3a:360deg}}
+  /* ভেতরের এলিমেন্টের প্যারালাক্স (গভীরতা) */
+  .t3d .gate-logo,.t3d h1,.t3d .hero-num,.t3d .hero-ring,.t3d .avatar-ring,.t3d .mname,.t3d .ic{
+    translate:calc(var(--px) * var(--dz,-10px)) calc(var(--py) * var(--dz,-10px));transition:translate .16s ease-out}
+  .t3d .gate-logo,.t3d .hero-ring,.t3d .avatar-ring{--dz:-15px}
+  .t3d h1,.t3d .hero-num,.t3d .mname{--dz:-8px}
+  @media (prefers-reduced-motion:reduce){.t3d{transform:none!important}.t3d>.t3d-rim{display:none}}
+  @media print{.t3d{transform:none!important}.t3d-glare,.t3d-rim{display:none!important}}
 </style>
 </head>
 <body class="locked" data-tab="home" data-dense="compact">
@@ -800,7 +829,7 @@ const MONTH_NAMES=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","
 const $=s=>document.querySelector(s);
 const state={data:null,viewList:[],syncing:false,lastSync:0,modalSl:null,booted:false,timer:null};
 const gateState={fails:0,coolUntil:0,coolTimer:null};
-const ins={deferred:null,ios:false,standalone:false,autoShown:false};
+const ins={deferred:null,ios:false,standalone:false,inApp:false,justInstalled:false,autoShown:false};
 const grid={stickyW:0,rangeRaf:null,lastActive:-1};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n;};
@@ -1162,6 +1191,7 @@ async function sync(){
 /* ---------- ইনস্টল ---------- */
 function detectInstallEnv(){
   ins.standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;
+  ins.inApp=ins.standalone;
   const ua=navigator.userAgent||'';
   ins.ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   refreshInstallUI();
@@ -1169,7 +1199,9 @@ function detectInstallEnv(){
 function refreshInstallUI(){
   $('#installBtn').hidden=ins.standalone;
   $('#installCard').hidden=ins.standalone;
-  $('#installedNote').hidden=!ins.standalone;
+  // অ্যাপের ভেতরে (হোম স্ক্রিন থেকে খোলা) এই লেখা কখনো দেখাবে না;
+  // শুধু ব্রাউজারে ইনস্টল শেষ হওয়ার পর কয়েক সেকেন্ড দেখাবে
+  $('#installedNote').hidden=ins.inApp||!ins.justInstalled;
   $('#installCardBtn').textContent=ins.deferred?'ইনস্টল করুন':'ইনস্টল গাইড';
   if(insOpen())renderInstallMode();
 }
@@ -1218,7 +1250,8 @@ function maybeAutoInstall(){
 }
 dragClose('#installGrab','#installSheet',dismissInstall);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ins.deferred=e;refreshInstallUI();maybeAutoInstall()});
-window.addEventListener('appinstalled',()=>{ins.deferred=null;ins.standalone=true;ls.del(DISMISS_KEY);refreshInstallUI();closeInstall();toast('অ্যাপ ইনস্টল সম্পন্ন 🎉')});
+window.addEventListener('appinstalled',()=>{ins.deferred=null;ins.standalone=true;ins.justInstalled=true;ls.del(DISMISS_KEY);refreshInstallUI();
+  setTimeout(()=>{ins.justInstalled=false;refreshInstallUI()},8000);closeInstall();toast('অ্যাপ ইনস্টল সম্পন্ন 🎉')});
 
 /* ---------- লক / আনলক ---------- */
 /* শেষ ব্যবহারের ৫ মিনিটের মধ্যে অ্যাপ খুললে PIN চাইবে না */
@@ -1346,6 +1379,72 @@ if('serviceWorker' in navigator){
   else setTimeout(()=>$('#gateInput').focus({preventScroll:true}),450);
 })();
 
+})();
+/* ===== 3D টিল্ট ইফেক্ট — পয়েন্টার / টাচ / ফোনের গাইরো ===== */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // selector : [সর্বোচ্চ ডিগ্রি, বর্ডার সবসময়?, গাইরো?]
+  const MAP=[['#gateCard',12,1,1],['.hero',9,1,1],['.mcard',10,0,0],['.install-card',8,0,0],['.stat',12,0,0],['.dash .panel',3,0,0]];
+  function decorate(){
+    for(const [sel,deg,rim,gyro] of MAP){
+      document.querySelectorAll(sel).forEach(el=>{
+        if(el.dataset.t3d)return;
+        el.dataset.t3d=deg;el.classList.add('t3d');
+        if(rim)el.classList.add('t3d-rim-on');
+        if(gyro)el.dataset.gyro='1';
+        const g=document.createElement('i');g.className='t3d-glare';g.setAttribute('aria-hidden','true');
+        const r=document.createElement('i');r.className='t3d-rim';r.setAttribute('aria-hidden','true');
+        el.append(g,r);
+      });
+    }
+  }
+  decorate();
+  let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;decorate()})})
+    .observe(document.body,{childList:true,subtree:true});
+
+  function tilt(el,x,y){
+    const r=el.getBoundingClientRect();if(!r.width)return;
+    const px=Math.max(0,Math.min(1,(x-r.left)/r.width)),py=Math.max(0,Math.min(1,(y-r.top)/r.height));
+    const d=+el.dataset.t3d||8,st=el.style;
+    st.setProperty('--mx',(px*100)+'%');st.setProperty('--my',(py*100)+'%');
+    st.setProperty('--ry',((px-.5)*d).toFixed(2)+'deg');st.setProperty('--rx',((.5-py)*d).toFixed(2)+'deg');
+    st.setProperty('--px',(px-.5).toFixed(3));st.setProperty('--py',(py-.5).toFixed(3));
+  }
+  function reset(el){
+    if(!el)return;el.classList.remove('t3d-on');
+    ['--rx','--ry','--mx','--my','--px','--py'].forEach(k=>el.style.removeProperty(k));
+  }
+  let cur=null,raf=0,last=null;
+  function frame(){raf=0;if(cur&&last)tilt(cur,last.x,last.y)}
+  function onMove(e){
+    const el=e.target.closest&&e.target.closest('.t3d');
+    if(el!==cur){reset(cur);cur=el;if(el)el.classList.add('t3d-on')}
+    if(!el)return;last={x:e.clientX,y:e.clientY};if(!raf)raf=requestAnimationFrame(frame);
+  }
+  // মাউস: হোভারে টিল্ট
+  document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')onMove(e)},{passive:true});
+  document.addEventListener('pointerleave',()=>{reset(cur);cur=null});
+  document.addEventListener('mouseout',e=>{if(!e.relatedTarget){reset(cur);cur=null}});
+  // টাচ: চাপ দিলে আঙুলের দিকে হেলে যায়, ছাড়লে ফিরে আসে
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')onMove(e)},{passive:true});
+  const up=e=>{if(e.pointerType==='touch'&&cur){const c=cur;cur=null;setTimeout(()=>{if(cur!==c)reset(c)},120)}};
+  document.addEventListener('pointerup',up,{passive:true});
+  document.addEventListener('pointercancel',up,{passive:true});
+
+  // ফোন ঘোরালে (গাইরো) — PIN কার্ড ও হিরো কার্ড
+  let gq=0,gv=null;
+  window.addEventListener('deviceorientation',e=>{
+    if(e.gamma==null)return;gv=e;if(gq)return;
+    gq=requestAnimationFrame(()=>{gq=0;
+      const gx=.5+Math.max(-30,Math.min(30,gv.gamma))/60,gy=.5+Math.max(-30,Math.min(30,(gv.beta||0)-45))/60;
+      document.querySelectorAll('.t3d[data-gyro]').forEach(el=>{
+        if(el===cur||!el.offsetParent&&getComputedStyle(el).position!=='fixed')return;
+        const r=el.getBoundingClientRect();
+        if(!r.width||r.bottom<0||r.top>innerHeight)return;
+        tilt(el,r.left+r.width*gx,r.top+r.height*gy);
+      });
+    });
+  });
 })();
 </script>
 </body>
