@@ -1,5 +1,6 @@
 /* Dream Goal — Service Worker (offline app shell; Google Sheet stays live) */
-const VERSION = 'dream-goal-v13';
+const VERSION = 'dream-goal-v15';
+const RMD_CACHE = 'dg-rmd', RMD_KEY = './__rmd.json';
 const SHELL = [
   './',
   './index.html',
@@ -33,7 +34,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== RMD_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -79,5 +80,55 @@ self.addEventListener('fetch', event => {
       if (svg) return svg;
     }
     return Response.error();
+  })());
+});
+
+/* ===== মাসিক কিস্তির রিমাইন্ডার (Android-এ ইনস্টল করা অ্যাপে ব্যাকগ্রাউন্ডে) ===== */
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const label = d => MN[d.getMonth()] + "'" + String(d.getFullYear()).slice(-2);
+const dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+async function rmdGet() {
+  try { const r = await (await caches.open(RMD_CACHE)).match(RMD_KEY); return r ? await r.json() : null; } catch (_) { return null; }
+}
+async function rmdPut(o) {
+  await (await caches.open(RMD_CACHE)).put(RMD_KEY, new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } }));
+}
+async function remind() {
+  const s = await rmdGet();
+  if (!s || !s.me || s.me === 'none' || !s.notif) return;
+  const now = new Date(), L = label(now), D = dayKey(now);
+  if (!Array.isArray(s.months) || !s.months.length) return;
+  s.yes = Array.isArray(s.yes) ? s.yes : [];
+  // নতুন মাস শুরু হলে (অ্যাপ এখনো খোলা হয়নি) চলতি মাসও বকেয়ার তালিকায় যোগ হয়
+  const due = Array.isArray(s.dueList) ? s.dueList.slice() : [];
+  if (s.months.includes(L) && !due.includes(L) && s.month !== L) due.push(L);
+  const open = due.filter(x => !s.yes.includes(x));
+  if (!open.length || s.notifDay === D || (s.answer === 'no' && s.ansDay === D)) return;
+  const T = open[0];
+  s.notifDay = D; s.target = T; await rmdPut(s);
+  await self.registration.showNotification('Dream Goal — ' + T + ' মাসের কিস্তি বকেয়া', {
+    body: (s.name ? s.name + ', ' : '') + T + ' মাসের কিস্তি জমা দিয়েছেন?' + (open.length > 1 ? ' (মোট ' + open.length + ' মাস বকেয়া)' : ''),
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'dg-reminder', renotify: true,
+    actions: [{ action: 'yes', title: '✅ হ্যাঁ, দিয়েছি' }, { action: 'no', title: '❌ না' }],
+    data: { month: T }
+  });
+}
+self.addEventListener('periodicsync', e => { if (e.tag === 'dg-reminder') e.waitUntil(remind()); });
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    if (e.action === 'yes' || e.action === 'no') {
+      const s = (await rmdGet()) || {};
+      const T = e.notification.data && e.notification.data.month;
+      s.yes = Array.isArray(s.yes) ? s.yes : [];
+      if (e.action === 'yes') { if (T && !s.yes.includes(T)) s.yes.push(T); s.answer = null; s.ansDay = ''; }
+      else { s.answer = 'no'; s.ansDay = dayKey(new Date()); }
+      await rmdPut(s);
+      (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage('rmd-updated'));
+      return;
+    }
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (all.length) { all[0].postMessage('rmd-updated'); return all[0].focus(); }
+    return self.clients.openWindow('./?tab=credit');
   })());
 });
