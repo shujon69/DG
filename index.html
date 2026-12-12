@@ -877,7 +877,6 @@ const CONFIG = {
   SHEET_ID: "10sgYAyTNiNDMEQ_5APCZ5Q01rhJu1vHKPfvo5443gnM",
   GID: "0",
   REFRESH_SECONDS: 60,
-  TARGET_PER_MEMBER: 36000,
   START_MONTH: "2025-06",
   MONTH_COUNT: 20,
   MAX_TRIES: 5,
@@ -997,16 +996,27 @@ function parseStatement(rows){
   const collected=members.reduce((a,m)=>a+m.total,0);
   const freq={};members.forEach(m=>m.pays.forEach(v=>{if(v>0)freq[v]=(freq[v]||0)+1}));
   const monthly=Number(Object.entries(freq).sort((a,b)=>b[1]-a[1])[0]?.[0])||2000;
-  return {months,members,monthTotals,collected,goalMonths:Math.round(CONFIG.TARGET_PER_MEMBER/monthly)||18};
+  // লক্ষ্য = শুরুর মাস থেকে চলতি মাস পর্যন্ত (প্রতি মাসে নিজে থেকেই বাড়ে)
+  const monthNo=L=>{const x=/^([A-Za-z]{3})[A-Za-z]*\s*['’\-]\s*(\d{2})$/.exec(L);
+    return x?(2000+Number(x[2]))*12+MONTH_NAMES.findIndex(n=>n.toLowerCase()===x[1].toLowerCase()):null};
+  const [sy,sm]=CONFIG.START_MONTH.split('-').map(Number),start=monthNo(months[0])??sy*12+sm-1;
+  const now=new Date(),goalMonths=Math.max(now.getFullYear()*12+now.getMonth()-start+1,1);
+  // শিটে চলতি মাসের কলাম এখনো না থাকলে খালি (বকেয়া) কলাম যোগ হয়
+  while(months.length<goalMonths){
+    const n=start+months.length;
+    months.push(MONTH_NAMES[n%12]+"'"+String(Math.floor(n/12)).slice(-2));
+    members.forEach(m=>m.pays.push(0));monthTotals.push(0);
+  }
+  return {months,members,monthTotals,collected,goalMonths,target:goalMonths*monthly};
 }
 function enrich(d){
   const goal=d.goalMonths;
   d.members.forEach(m=>{
     m.dueMonths=m.pays.slice(0,goal).filter(v=>v<=0).length;
     m.paidGoal=goal-m.dueMonths;
-    m.dueAmount=Math.max(CONFIG.TARGET_PER_MEMBER-m.total,0);
-    m.pct=Math.min(100,m.total/CONFIG.TARGET_PER_MEMBER*100);
-    m.full=m.dueMonths===0&&m.total>=CONFIG.TARGET_PER_MEMBER;
+    m.dueAmount=Math.max(d.target-m.total,0);
+    m.pct=Math.min(100,m.total/d.target*100);
+    m.full=m.dueMonths===0&&m.total>=d.target;
     m.lastPaid=m.pays.reduce((a,v,i)=>v>0?i:a,-1);
     m.firstDue=m.pays.slice(0,goal).findIndex(v=>v<=0);
   });
@@ -1033,10 +1043,10 @@ function renderAll(){
   }
 }
 function renderHome(){
-  const d=state.data,target=d.members.length*CONFIG.TARGET_PER_MEMBER,done=d.members.filter(m=>m.full).length;
+  const d=state.data,target=d.members.length*d.target,done=d.members.filter(m=>m.full).length;
   countUp($('#heroDeposit'),d.collected);
   $('#heroMembers').textContent='👥 '+d.members.length+' জন সদস্য';
-  $('#heroPer').textContent='🎯 ৳'+fmt(CONFIG.TARGET_PER_MEMBER)+' / জন';
+  $('#heroPer').textContent='🎯 ৳'+fmt(d.target)+' / জন';
   const pct=target?Math.min(100,d.collected/target*100):0;
   $('#heroPct').textContent=pct.toFixed(0)+'%';
   $('#heroRingFg').style.strokeDasharray=(pct*2.1363).toFixed(1)+' 213.6';
@@ -1195,7 +1205,7 @@ function fillModal(m){
       <div><h2>${esc(m.name)}</h2><div class="psub">SL ${String(m.sl).padStart(2,'0')} · Dream Goal সদস্য</div>${badgeHTML(m)}</div></div>
     <div class="pstats">
       <div class="ptile"><span>মোট জমা</span><b>৳${fmt(m.total)}</b></div>
-      <div class="ptile"><span>লক্ষ্য</span><b>৳${fmt(CONFIG.TARGET_PER_MEMBER)}</b></div>
+      <div class="ptile"><span>লক্ষ্য</span><b>৳${fmt(d.target)}</b></div>
       <div class="ptile ${m.dueAmount?'t-red':'t-green'}"><span>বাকি টাকা</span><b>৳${fmt(m.dueAmount)}</b></div>
       <div class="ptile ${m.dueMonths?'t-red':'t-green'}"><span>বকেয়া মাস</span><b>${m.dueMonths} মাস</b></div></div>
     <div class="pbar"><i style="width:${m.pct}%"></i></div>
@@ -1254,7 +1264,7 @@ async function sync(){
   state.syncing=true;$('#refreshBtn').classList.add('spinning');setStatus('busy','সিঙ্ক…');
   try{
     const rows=await fetchSheet();if(!state.booted)return;
-    const data=parseStatement(rows),sig=JSON.stringify(rows),changed=sig!==state.sig;
+    const data=parseStatement(rows),sig=JSON.stringify(rows)+nowLabel(),changed=sig!==state.sig;
     state.data=data;state.sig=sig;state.lastSync=Date.now();
     ls.set(CACHE_KEY,JSON.stringify({t:state.lastSync,rows}));
     $('#errorBanner').hidden=true;if(changed)renderAll();else enrich(data);
