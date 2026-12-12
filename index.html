@@ -456,7 +456,7 @@
     .cb{height:82px}
     .cbar{min-width:32px}
     .chart{gap:6px}
-    #dueList .due-row:nth-child(n+5){display:none}
+    
     .due-row{padding:9px 6px;gap:9px}
     .avatar.sm{width:36px;height:36px;font-size:12px}
     .dr-id b{font-size:12.5px}
@@ -549,7 +549,7 @@
   .mcard:nth-child(3),.due-row:nth-child(3),.ptile:nth-child(3){animation-delay:.1s}
   .mcard:nth-child(4),.due-row:nth-child(4),.ptile:nth-child(4){animation-delay:.15s}
   .mcard:nth-child(5),.due-row:nth-child(5){animation-delay:.2s}
-  .mcard:nth-child(n+6),.due-row:nth-child(6){animation-delay:.25s}
+  .mcard:nth-child(n+6),.due-row:nth-child(n+6){animation-delay:.25s}
   .mchip:nth-child(3n+2){animation-delay:.04s}
   .mchip:nth-child(3n){animation-delay:.08s}
   button,.mcard{-webkit-tap-highlight-color:transparent}
@@ -758,7 +758,7 @@
         <section class="panel glass">
           <h3>⭐ সদস্য ক্রেডিট স্কোর <span class="count-chip" id="crCount">—</span></h3>
           <div class="cr-rules">
-            <span>✔ প্রতি মাসের কিস্তি +10</span><span>✕ পার হওয়া মাস বকেয়া −15</span><span>🔥 টানা ৩ মাস +5 বোনাস</span>
+            <span>✔ একই মাসে জমা 10+2</span><span>⏰ দেরিতে জমা: প্রতি মাস দেরিতে −1 (সর্বোচ্চ −6)</span><span>✕ পার হওয়া মাস বকেয়া −15</span>
           </div>
           <div class="cr-list" id="crList"></div>
         </section>
@@ -1075,7 +1075,7 @@ function renderHome(){
       <div class="cy-head"><span class="cy-badge${y===nowY?' now':''}">${y||'অন্যান্য'}</span>${y===nowY?'<span class="cy-now">চলতি</span>':''}<span class="cy-total">মোট ৳${fmt(sum)}</span></div>
       <div class="chart">${bars}</div></div>`;
   }).join('');
-  const dues=d.members.filter(m=>m.dueAmount>0).sort((a,b)=>b.dueAmount-a.dueAmount).slice(0,6);
+  const dues=d.members.filter(m=>m.dueAmount>0).sort((a,b)=>b.dueAmount-a.dueAmount);
   $('#dueList').innerHTML=dues.length?dues.map(m=>`
     <button class="due-row" data-sl="${m.sl}">
       <span class="avatar sm" style="--h:${hue(m.name)}">${esc(initials(m.name))}${photo(m)}</span>
@@ -1263,10 +1263,11 @@ async function sync(){
   if(state.syncing||!state.booted)return;
   state.syncing=true;$('#refreshBtn').classList.add('spinning');setStatus('busy','সিঙ্ক…');
   try{
-    const rows=await fetchSheet();if(!state.booted)return;
-    const data=parseStatement(rows),sig=JSON.stringify(rows)+nowLabel(),changed=sig!==state.sig;
+    const [rows,pay]=await Promise.all([fetchSheet(),fetchPayDates()]);if(!state.booted)return;
+    const payRows=pay||state.payRows||[];state.payRows=payRows;state.paidOn=payMap(payRows);
+    const data=parseStatement(rows),sig=JSON.stringify(rows)+nowLabel()+JSON.stringify(payRows),changed=sig!==state.sig;
     state.data=data;state.sig=sig;state.lastSync=Date.now();
-    ls.set(CACHE_KEY,JSON.stringify({t:state.lastSync,rows}));
+    ls.set(CACHE_KEY,JSON.stringify({t:state.lastSync,rows,pay:payRows}));
     $('#errorBanner').hidden=true;if(changed)renderAll();else enrich(data);
     setStatus('ok','লাইভ · '+new Date().toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){
@@ -1369,7 +1370,30 @@ function wipeApp(){
   hideToast();closeInstall();
 }
 /* ================= ক্রেডিট স্কোর ================= */
-const CREDIT={PAID:10,DUE:-15,STREAK:3,BONUS:5};
+const CREDIT={PAID:10,BONUS:2,MAX_LATE:6,DUE:-15};
+// মাসের লেখা/তারিখ → মাসের ক্রমিক নম্বর (Jan'27, 15/01/2027, 2027-01-15, Date(2027,0,15))
+function monthNo(v){
+  const t=String(v??'').trim(),mi=n=>MONTH_NAMES.findIndex(x=>x.toLowerCase()===n.toLowerCase());
+  let x;
+  if((x=/^Date\((\d{4}),(\d{1,2})/.exec(t)))return +x[1]*12+ +x[2];
+  if((x=/^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/.exec(t)))return +x[1]*12+ +x[2]-1;
+  if((x=/^\d{1,2}[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(t)))return +x[2]*12+ +x[1]-1;
+  if((x=/^([A-Za-z]{3})[A-Za-z]*\s*['’\-]\s*(\d{2}|\d{4})$/.exec(t))&&mi(x[1])>=0)return (x[2].length===2?2000+ +x[2]:+x[2])*12+mi(x[1]);
+  return null;
+}
+// PayDate ট্যাবের সারি [SL, মাস, জমার তারিখ] → {"SL|মাস": জমার মাস}
+function payMap(rows){
+  const o={};(rows||[]).forEach(([sl,mo,dt])=>{const a=monthNo(mo),b=monthNo(dt);if(num(sl)&&a!=null&&b!=null)o[num(sl)+'|'+a]=b});
+  return o;
+}
+async function fetchPayDates(){
+  try{
+    const res=await fetchWithTimeout(`https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=PayDate&_=${Date.now()}`);
+    const text=await res.text(),json=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+    if(!res.ok||json.status!=='ok')return null;
+    return (json.table.rows||[]).map(r=>[0,1,2].map(i=>{const c=(r.c||[])[i];return c==null?'':String(/^Date\(/.test(c.v)?c.v:(c.f??c.v??''))}));
+  }catch(_){return null}
+}
 const nowLabel=()=>{const n=new Date();return MONTH_NAMES[n.getMonth()]+"'"+String(n.getFullYear()).slice(-2)};
 function curMonthIdx(d){
   const i=d.months.indexOf(nowLabel());if(i>=0)return i;
@@ -1379,14 +1403,19 @@ function curMonthIdx(d){
 }
 function calcCredit(m,d){
   const cur=curMonthIdx(d),lim=Math.min(d.months.length,d.goalMonths);
-  let paid=0,due=0,bonus=0,run=0;
+  let ontime=0,late=0,minus=0,plain=0,due=0,pts=0;
+  const start=monthNo(d.months[0]);
   m.pays.forEach((v,k)=>{
-    if(v>0){paid++;run++;if(run%CREDIT.STREAK===0)bonus++}
-    else{run=0;if(k<cur&&k<lim)due++}
+    const mn=monthNo(d.months[k])??start+k;
+    if(v>0){
+      const pm=(state.paidOn||{})[Number(m.sl)+'|'+mn];
+      if(pm==null){plain++;pts+=CREDIT.PAID}                 // জমার তারিখ জানা নেই: বোনাস/মাইনাস নেই
+      else if(pm<=mn){ontime++;pts+=CREDIT.PAID+CREDIT.BONUS}
+      else{const n=Math.min(pm-mn,CREDIT.MAX_LATE);late++;minus+=n;pts+=CREDIT.PAID-n}
+    }else if(k<cur&&k<lim){due++;pts+=CREDIT.DUE}
   });
-  const pts=paid*CREDIT.PAID+due*CREDIT.DUE+bonus*CREDIT.BONUS;
   const lv=pts>=150?['lv-gold','🥇 গোল্ড']:pts>=80?['lv-silver','🥈 সিলভার']:pts>=0?['lv-bronze','🥉 ব্রোঞ্জ']:['lv-risk','🔴 ঝুঁকিপূর্ণ'];
-  return {pts,paid,due,bonus,lv};
+  return {pts,ontime,late,minus,plain,due,lv};
 }
 function renderCredit(){
   const d=state.data;if(!d)return;
@@ -1398,7 +1427,7 @@ function renderCredit(){
       <span class="cr-rank">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)}</span>
       <div class="avatar cr-ava" style="--h:${hue(m.name)}">${esc(initials(m.name))}${photo(m)}</div>
       <div class="cr-id"><b>${esc(m.name)}${Number(m.sl)===me?' (আমি)':''}</b>
-        <small>✔ ${c.paid}×10${c.due?` · <span style="color:var(--red)">✕ ${c.due}×15</span>`:''}${c.bonus?` · 🔥 +${c.bonus*5}`:''}</small></div>
+        <small>${[c.ontime?`✔ ${c.ontime}×12`:'',c.late?`⏰ ${c.late} মাস দেরি (−${c.minus})`:'',c.plain?`✔ ${c.plain}×10`:'',c.due?`<span style="color:var(--red)">✕ ${c.due}×15</span>`:''].filter(Boolean).join(' · ')}</small></div>
       <span class="cr-lv ${c.lv[0]}">${c.lv[1]}</span>
       <b class="cr-pts ${c.pts<0?'neg':'pos'}">${c.pts>0?'+':''}${c.pts}</b>
     </button>`).join('');
@@ -1534,7 +1563,7 @@ function bootApp(){
   state.booted=true;
   const urlTab=new URLSearchParams(location.search).get('tab');
   setTab(['home','members','table','credit'].includes(urlTab)?urlTab:(ls.get('dg_tab')||'home'));
-  try{const c=JSON.parse(ls.get(CACHE_KEY));if(c&&c.rows){state.data=parseStatement(c.rows);state.sig=JSON.stringify(c.rows)}}catch(_){}
+  try{const c=JSON.parse(ls.get(CACHE_KEY));if(c&&c.rows){state.data=parseStatement(c.rows);state.sig=JSON.stringify(c.rows);state.payRows=c.pay||[];state.paidOn=payMap(state.payRows)}}catch(_){}
   if(!state.data)state.data=parseStatement(SEED_ROWS);
   renderAll();setStatus('busy','লোড…');sync();
   state.timer=setInterval(sync,CONFIG.REFRESH_SECONDS*1000);
