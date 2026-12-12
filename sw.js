@@ -1,5 +1,5 @@
 /* Dream Goal — Service Worker (offline app shell; Google Sheet stays live) */
-const VERSION = 'dream-goal-v17';
+const VERSION = 'dream-goal-v19';
 const RMD_CACHE = 'dg-rmd', RMD_KEY = './__rmd.json';
 const SHELL = [
   './',
